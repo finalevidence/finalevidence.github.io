@@ -77,6 +77,15 @@ footer{text-align:center;padding:2rem;font-size:.85rem;color:#51636c}
 .compare div{padding:1rem;border-radius:10px}
 .cmp-off{background:#e3f1ea}.cmp-real{background:#f7e6df}
 .compare .big{font-family:'Barlow Condensed';font-size:2.4rem;font-weight:700;line-height:1;color:var(--navy)}
+
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin:1.2rem 0;counter-reset:st}
+.flow div{background:var(--sand);border-radius:10px;padding:1rem;position:relative;font-size:.92rem}
+.flow div:before{counter-increment:st;content:counter(st);font-family:'Barlow Condensed';font-size:2rem;color:var(--teal);display:block;line-height:1}
+.flow b{color:var(--navy);display:block}
+.phone{max-width:320px;margin:auto;border:8px solid var(--navy);border-radius:28px;padding:1rem;background:#fff;font-size:.9rem}
+.phone label{display:block;font-weight:600;margin-top:.6rem;font-size:.8rem;color:var(--navy)}
+.phone select,.phone input,.phone textarea{width:100%;font:inherit;padding:.4rem;border:1px solid #c5d3d9;border-radius:6px}
+.badge{display:inline-block;padding:.1rem .6rem;border-radius:20px;font-size:.78rem;font-weight:700;color:#fff;margin:.1rem}
 </style>
 </head>
 <body>
@@ -179,7 +188,7 @@ footer{text-align:center;padding:2rem;font-size:.85rem;color:#51636c}
   </div>
 
   <h3>Finding 5 · Flooding is recurrent and citywide, not isolated</h3>
-  <figure>
+  <figure id="map-fig">
     <span class="fig-tag">Figure 5 · Interactive map</span>
     <div class="maptools">
       <button id="btnReport" class="alt">+ Try the citizen report prototype</button>
@@ -238,6 +247,74 @@ footer{text-align:center;padding:2rem;font-size:.85rem;color:#51636c}
       <tr><td>Recurring hotspots identified and published</td><td>Public ranked list before each May rainy-season start</td><td>Aggregated reports + IMPLAN</td></tr>
       <tr><td>Colonias classified “low risk” with validated reports</td><td>Review and update their classification each year</td><td>Risk Atlas vs. reports</td></tr>
       <tr><td>Open dataset released</td><td>Anonymized CSV, updated after every storm</td><td>Open data portal</td></tr>
+    </table>
+  </div>
+
+
+  <div class="policy" style="border-color:#8a6a3a">
+    <span class="kicker">Draft · How “Report Your Street” would work</span>
+    <h3>From a phone photo to a prioritized repair</h3>
+    <div class="flow">
+      <div><b>Report</b>A resident opens the page, pins the street, picks a depth and optionally adds a photo. No account needed.</div>
+      <div><b>Validate</b>Municipal staff check the report, merge duplicates and mark it valid or rejected, with a reason.</div>
+      <div><b>Map</b>Valid reports appear on a public map that anyone can consult.</div>
+      <div><b>Prioritize</b>Points that repeat across storms and seasons rise to the hotspot list.</div>
+      <div><b>Act &amp; inform</b>Works are scheduled, and the status of each report is updated publicly.</div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div>
+        <h3 style="font-size:1.25rem">Who does what</h3>
+        <table>
+          <tr><th>Actor</th><th>Role</th></tr>
+          <tr><td>Citizens</td><td>Report from a simple page and follow their report’s status.</td></tr>
+          <tr><td>Municipality</td><td>Processes every report within the response target (proposed: 48 h) and publishes updates.</td></tr>
+          <tr><td>Any user</td><td>Checks reports and hotspots: neighbors, journalists, students, developers.</td></tr>
+        </table>
+        <h3 style="font-size:1.25rem;margin-top:1.2rem">Report status</h3>
+        <p><span class="badge" style="background:#7a8b93">Received</span><span class="badge" style="background:#1a6a8a">Validated</span><span class="badge" style="background:#c48a2d">Scheduled</span><span class="badge" style="background:#3a8a6a">Resolved</span><span class="badge" style="background:#c4552d">Rejected (with reason)</span></p>
+        <h3 style="font-size:1.25rem;margin-top:1.2rem">Data collected</h3>
+        <ul>
+          <li>Location (pin), date and time, depth (ankle / knee / above 1 m), optional photo and note.</li>
+          <li>Optional contact (email or phone) only to send status updates; never published.</li>
+          <li>Public map shows location rounded to the street, no personal data.</li>
+        </ul>
+        <h3 style="font-size:1.25rem;margin-top:1.2rem">Draft hotspot rule</h3>
+        <p>A point becomes a <b>hotspot</b> when it has at least 3 validated reports within about 100 m, in at least 2 different storms. Deeper reports weigh more in the ranking. These thresholds are a starting proposal to calibrate with the first rainy season.</p>
+      </div>
+      <div>
+        <form class="phone" id="rf" aria-label="Report form (demo)" novalidate>
+          <b style="font-family:'Barlow Condensed';font-size:1.4rem;color:var(--navy)">Report Your Street</b>
+          <label>1 · Where is it flooded?</label>
+          <div id="miniMap" style="height:190px;border-radius:8px;margin-top:.3rem"></div>
+          <div style="display:flex;gap:.4rem;margin-top:.4rem;align-items:center">
+            <button type="button" id="geoBtn" class="alt" style="padding:.35rem .7rem;font-size:.8rem">📍 Use my location</button>
+            <small id="pinTxt" style="color:#51636c">Tap the map to drop a pin</small>
+          </div>
+          <label for="rd">2 · How deep is the water?</label>
+          <select id="rd"><option value="ankle">Ankle (up to ~15 cm)</option><option value="knee">Knee (~15–50 cm)</option><option value="waist">Waist (~50 cm–1 m)</option><option value="above 1 m">Above 1 m</option></select>
+          <label for="rt">3 · What is happening?</label>
+          <select id="rt"><option>Street flooded</option><option>Clogged drain or channel</option><option>Garbage blocking water flow</option><option>Water entering homes</option><option>Vehicles stranded</option></select>
+          <label for="rp">4 · Photo (optional)</label>
+          <input id="rp" type="file" accept="image/*" capture="environment">
+          <img id="rpv" alt="Photo preview" style="display:none;width:100%;border-radius:8px;margin-top:.4rem">
+          <label for="rn">5 · Note (optional)</label>
+          <textarea id="rn" rows="2" maxlength="200" placeholder="E.g., water entering homes on this block"></textarea>
+          <label for="rc">6 · Contact for status updates (optional)</label>
+          <input id="rc" type="text" placeholder="Email or phone, never published" autocomplete="off">
+          <p id="rerr" style="color:var(--warn);font-size:.82rem;margin:.5rem 0 0;display:none"></p>
+          <p style="text-align:center;margin:.8rem 0 0"><button type="submit">Send report (demo)</button></p>
+          <div id="rok" style="display:none;margin-top:.8rem;background:#e3f1ea;border-radius:8px;padding:.7rem;font-size:.85rem"></div>
+        </form>
+        <p class="note">This is a working demo: you can pick a location, add a photo and submit. Nothing is sent to any server. Your test report is only saved in your own browser and appears on the map in Figure 5. A real version needs a shared database and a municipal moderation panel.</p>
+      </div>
+    </div>
+    <h3 style="font-size:1.25rem;margin-top:1.2rem">Risks and safeguards</h3>
+    <table>
+      <tr><th>Risk</th><th>Safeguard</th></tr>
+      <tr><td>False or duplicate reports</td><td>Staff validation, duplicate merging, photo and time stamp as evidence.</td></tr>
+      <tr><td>Reports ignored, trust lost</td><td>Public status and response-time indicator for every report.</td></tr>
+      <tr><td>Unequal participation (no smartphone, less digital access)</td><td>Simple Spanish interface, no login, plus a phone or in-person channel at community centers; compare report density with the map to spot silent areas.</td></tr>
+      <tr><td>Privacy</td><td>Minimal data, contact never public, location shown at street level.</td></tr>
     </table>
   </div>
 
@@ -386,7 +463,7 @@ locate();
 let reporting=false,reports=(()=>{try{return JSON.parse(localStorage.getItem('reports_v1')||'[]')}catch(e){return []}})();
 const btn=document.getElementById('btnReport'),clr=document.getElementById('btnClear');
 const layer=L.layerGroup().addTo(map);
-function drawReport(r){L.circleMarker([r.lat,r.lng],{radius:8,color:'#fff',weight:2,fillColor:C.green,fillOpacity:.95}).addTo(layer).bindPopup('<b>Test report</b><br>Depth: '+r.depth+'<br>'+(r.note||'')+'<br><small>'+r.date+'</small>');}
+function drawReport(r){L.circleMarker([r.lat,r.lng],{radius:8,color:'#fff',weight:2,fillColor:C.green,fillOpacity:.95}).addTo(layer).bindPopup('<b>Test report</b><br>'+(r.type?r.type+'<br>':'')+'Depth: '+r.depth+'<br>'+(r.note||'')+(r.photo?'<br><img src="'+r.photo+'" style="width:160px;border-radius:6px;margin-top:4px">':'')+'<br><small>'+r.date+'</small>');}
 reports.forEach(drawReport);if(reports.length)clr.style.display='';
 btn.onclick=()=>{reporting=!reporting;btn.classList.toggle('on',reporting);btn.textContent=reporting?'Click the map to place a report (tap again to stop)':'+ Try the citizen report prototype';map.getContainer().style.cursor=reporting?'crosshair':''};
 clr.onclick=()=>{reports=[];try{localStorage.removeItem('reports_v1')}catch(e){};layer.clearLayers();clr.style.display='none'};
@@ -399,6 +476,46 @@ map.on('click',e=>{
   reports.push(r);try{localStorage.setItem('reports_v1',JSON.stringify(reports))}catch(e){}
   drawReport(r);clr.style.display='';
 });
+</script>
+<script>
+/* Report form demo */
+(function(){
+  const f=document.getElementById('rf');if(!f)return;
+  const mini=L.map('miniMap',{zoomControl:true}).setView([25.43,-101.0],11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OSM'}).addTo(mini);
+  let pin=null,mk=null,thumb=null;
+  const pinTxt=document.getElementById('pinTxt'),err=document.getElementById('rerr'),ok=document.getElementById('rok');
+  function setPin(ll,z){pin=ll;if(mk)mk.setLatLng(ll);else mk=L.marker(ll).addTo(mini);pinTxt.textContent='Pin: '+ll.lat.toFixed(4)+', '+ll.lng.toFixed(4);if(z)mini.setView(ll,z);}
+  mini.on('click',e=>setPin(e.latlng));
+  document.getElementById('geoBtn').onclick=()=>{
+    if(!navigator.geolocation){pinTxt.textContent='Location not available; tap the map instead.';return;}
+    pinTxt.textContent='Locating…';
+    navigator.geolocation.getCurrentPosition(p=>setPin(L.latLng(p.coords.latitude,p.coords.longitude),16),()=>{pinTxt.textContent='Could not get your location; tap the map instead.'},{timeout:8000});
+  };
+  const rp=document.getElementById('rp'),rpv=document.getElementById('rpv');
+  rp.onchange=()=>{
+    const file=rp.files[0];thumb=null;rpv.style.display='none';if(!file)return;
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{const w=Math.min(240,img.width),h=Math.round(img.height*w/img.width);
+      const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      thumb=c.toDataURL('image/jpeg',.7);rpv.src=thumb;rpv.style.display='block';URL.revokeObjectURL(url);};
+    img.onerror=()=>{err.textContent='That file could not be read as an image.';err.style.display='block'};
+    img.src=url;
+  };
+  f.addEventListener('submit',e=>{
+    e.preventDefault();err.style.display='none';
+    if(!pin){err.textContent='Please drop a pin on the map or use your location.';err.style.display='block';return;}
+    const r={lat:pin.lat,lng:pin.lng,depth:document.getElementById('rd').value,type:document.getElementById('rt').value,
+      note:document.getElementById('rn').value.slice(0,200),photo:thumb,date:new Date().toISOString().slice(0,10)};
+    reports.push(r);
+    try{localStorage.setItem('reports_v1',JSON.stringify(reports))}catch(x){try{r.photo=null;localStorage.setItem('reports_v1',JSON.stringify(reports))}catch(y){}}
+    drawReport(r);clr.style.display='';
+    const folio='RYS-'+String(reports.length).padStart(4,'0');
+    ok.style.display='block';
+    ok.innerHTML='<b>Report received · '+folio+'</b><br>Status: <b>Received</b>. In the real system, municipal staff would validate it and you would get updates at the contact you gave. <a href="#map-fig" onclick="map.setView(['+r.lat+','+r.lng+'],15)">See it on the map ↑</a>';
+    f.reset();rpv.style.display='none';thumb=null;
+  });
+})();
 </script>
 </body>
 </html>
